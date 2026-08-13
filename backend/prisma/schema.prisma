@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmailStatus {
+  SCHEDULED
+  PROCESSING
+  SENT
+  FAILED
+  RATE_LIMITED
+}
+
+// A batch represents one "Compose New Email" submission (subject/body + a list of leads)
+model Batch {
+  id            String   @id @default(uuid())
+  subject       String
+  body          String
+  senderEmail   String
+  startTime     DateTime
+  delayMs       Int
+  hourlyLimit   Int
+  createdAt     DateTime @default(now())
+  createdBy     String? // user email from Google login
+  emails        EmailJob[]
+}
+
+// One row per recipient, one row per BullMQ job (jobId == this id => idempotent)
+model EmailJob {
+  id            String      @id @default(uuid())
+  batch         Batch       @relation(fields: [batchId], references: [id])
+  batchId       String
+  recipient     String
+  subject       String
+  body          String
+  senderEmail   String
+  scheduledFor  DateTime
+  status        EmailStatus @default(SCHEDULED)
+  attempts      Int         @default(0)
+  error         String?
+  sentAt        DateTime?
+  previewUrl    String?     // Ethereal preview link
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+  @@index([batchId])
+  @@index([senderEmail])
+}

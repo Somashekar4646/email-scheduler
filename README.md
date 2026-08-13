@@ -54,13 +54,13 @@ docker compose up -d
 
 ```bash
 cd backend
-cp .env.example .env      # fill in GOOGLE_CLIENT_ID/SECRET (see below)
+cp .env.example .env    
 npm install
-npm run prisma:migrate    # creates the Batch/EmailJob tables
-npm run dev                # API on :4000
+npm run prisma:migrate    
+npm run dev               
 
 # in a second terminal
-npm run worker             # BullMQ worker process
+npm run worker            
 ```
 
 Ethereal credentials are optional — if you leave `ETHEREAL_USER`/`ETHEREAL_PASS`
